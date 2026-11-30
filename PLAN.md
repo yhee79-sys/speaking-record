@@ -173,9 +173,10 @@
   앱 문장, 학생 발화, 기계 판정, 교사 판정, 최종 판정, 일치율, 힌트 단계,
   새로운 표현 여부, 넘어감 여부, 일시
 - 시트 3 "채점기준표": 평가 과제, 성취기준, 요소, 단계, 기준 설명
+  + 종합 평가 기준(상·중·하) 행도 함께 포함 (rubric.overall, UNIT_DATA.md 반영 요청 3)
 - 이름은 포함하지 않음(반·번호만)
 - "평가어 생성 프롬프트 복사" 버튼
-  - 선택한 평가 과제의 성취기준·채점기준표와 평가어 작성 조건을 담은 요청문을 클립보드에 복사
+  - 선택한 평가 과제의 성취기준·채점기준표·종합 평가 기준(상·중·하)과 평가어 작성 조건을 담은 요청문을 클립보드에 복사
   - 작성 조건: 학생별 1~2문장, "~함" 문체, 학생의 실제 발화·힌트 사용·새로운 표현을 근거로,
     같은 문장 반복 금지, 이름 대신 반·번호 유지, 결과는 시트 1의 "평가어" 열에 채운 표로 출력
   - 교사는 엑셀 파일과 이 요청문을 Claude에 함께 올려 평가어 초안을 받고 검토함
@@ -196,13 +197,19 @@
                   teacher_override(bool, nullable), overridden_at(nullable), created_at
   - 최종 판정 = teacher_override가 있으면 그 값, 없으면 passed
 - assessment_tasks: id, grade, unit_id, title, standard, rubric(jsonb), created_at
+  - rubric = { levels: ["3점","2점","1점"], criteria: [{id, name, question, mode('ask'|'answer'|null), descriptions[]}],
+               overall: [{level:"상"|"중"|"하", description}], meta: {element, period, area, type, vocabulary[]} }
+  - criteria.mode: 채점 요소 ↔ 웹앱 모드 연결 (묻는 표현 = 모드 2 질문하기, 답하는 표현 = 모드 1 대답하기)
+  - 채점기준표 편집기(10단계)는 overall·meta를 보존·편집해야 함
 - assessment_scores: id, task_id, student_id, round, scores(jsonb), memo, updated_at
 - RLS: classes, units, dialogues는 누구나 읽기·교사만 쓰기, 나머지는 서버 경유·교사 전체 접근
 - seed
-  - classes 9개: 5-1~5-5, 6-1~6-4
-  - 5학년 1단원, 6학년 1단원에 대화 세트 각 3개
-    (아이콘·문장 틀·강세·끊어 읽기 포함, 엄격 1개 + 유연 2개)
-  - 예시 평가 과제 1개(3요소 × 3단계 채점기준표)
+  - seed.sql: classes 9개(5-1~5-5, 6-1~6-4)
+  - seed_units_2026_2.sql: UNIT_DATA.md의 실제 단원(5학년 8단원, 6학년 9단원)
+    대화 세트 각 5개(유연 4 + 엄격 1), 평가 과제 2개(3요소 × 3점/2점/1점 + 종합 평가 기준 상·중·하)
+    (처음의 예시 단원 Lesson 1은 이 파일이 삭제·대체)
+- 필수 단어는 정규화된 형태로 저장(I'd → i would, I'm → i am). 판정(7단계)은 학생 발화와
+  필수 단어 모두에 같은 정규화를 적용해야 함
 
 ## 디자인
 ### 학생 말하기 화면
