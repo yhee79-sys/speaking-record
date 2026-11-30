@@ -8,6 +8,7 @@ import { OpenSessionsBarView } from "./open-sessions-bar";
 // 단계가 진행되면서 메뉴가 추가된다.
 const NAV = [
   { href: "/teacher", label: "반·세션" },
+  { href: "/teacher/dialogues", label: "대화 세트" },
   { href: "/teacher/sessions", label: "세션 이력" },
   { href: "/teacher/codes", label: "학생 코드" },
 ];
