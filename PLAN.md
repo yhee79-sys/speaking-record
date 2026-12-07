@@ -56,7 +56,7 @@
   - 10분 동안 조작이 없으면 자동 로그아웃
 - 이름 등 개인정보는 DB에 저장하지 않음(반·번호만)
 ### 교사
-- Supabase Auth 이메일 로그인(교사 1명), /teacher 경로
+- Supabase Auth 이메일 로그인(교사 1명), /teacher 경로. 교사 계정에는 app_metadata.role = "teacher" 표시(supabase/grant_teacher.sql)를 달고, 표시가 없는 계정은 로그인해도 교사 화면·데이터 접근 불가
 
 ## 보안
 - 개인 코드는 해시로 저장

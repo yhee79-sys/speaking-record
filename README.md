@@ -73,7 +73,7 @@ npm install
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase 프로젝트 URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` (Project Settings → API Keys) |
 | `SUPABASE_SECRET_KEY` | `sb_secret_…` (서버 전용) |
-| `STUDENT_JWT_SECRET` | 32자 이상 무작위 문자열(예시 값 그대로 쓰지 말 것) |
+| `STUDENT_JWT_SECRET` | 32자 이상 무작위 문자열(예시 값 `CHANGE_ME`는 서버가 거부) |
 
 ### 4. 데이터베이스
 Supabase 대시보드 → **SQL Editor → New query**에서 아래 파일을 **순서대로** 붙여넣고 **Run**합니다.
@@ -85,7 +85,10 @@ Supabase 대시보드 → **SQL Editor → New query**에서 아래 파일을 **
 ### 5. 교사 계정
 Supabase 대시보드 설정을 아래처럼 합니다.
 1. **Authentication → Users → Add user**에서 교사 이메일과 비밀번호를 만듭니다.
-2. **Authentication → Sign In / Providers**에서 아래 두 가지를 **끕니다**.
+2. **SQL Editor**에서 `supabase/grant_teacher.sql`을 실행합니다.
+   - 교사 계정에 교사 표시(`app_metadata.role = "teacher"`)를 답니다. 이 표시가 없는 계정은 로그인해도 교사 화면과 데이터에 접근할 수 없습니다.
+   - 계정이 여러 개면 파일 위쪽 `v_email`에 교사 이메일을 적습니다.
+3. **Authentication → Sign In / Providers**에서 아래 두 가지를 **끕니다**.
    - **Allow new users to sign up**
    - **Anonymous sign-ins**
 

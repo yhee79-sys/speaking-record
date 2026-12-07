@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { createClient as createPlainClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
+import { checkStudentJwtSecret } from "@/lib/auth/jwt-secret";
+import { isTeacherClaims } from "@/lib/auth/teacher-role";
 
 // 개발 중 Supabase 연결·RLS·seed를 확인하는 페이지. 배포(production)에서는 404.
 
@@ -33,7 +35,7 @@ async function connectionChecks(): Promise<Check[]> {
   checks.push({
     label: "secret key 형식",
     status: sec.startsWith("sb_secret_") ? "ok" : "fail",
-    detail: sec ? `${sec.slice(0, 12)}… (나머지는 숨김)` : "값 없음 — .env.local에 입력 후 dev 서버 재시작",
+    detail: sec ? "sb_secret_… (값은 숨김)" : "값 없음 — .env.local에 입력 후 dev 서버 재시작",
   });
 
   try {
@@ -51,16 +53,35 @@ async function connectionChecks(): Promise<Check[]> {
     checks.push({ label: "publishable key로 DB 연결", status: "fail", detail: String(e) });
   }
 
+  {
+    let detail = "32자 이상 무작위 값";
+    let ok = true;
+    try {
+      checkStudentJwtSecret(process.env.STUDENT_JWT_SECRET);
+    } catch (e) {
+      ok = false;
+      detail = e instanceof Error ? e.message : String(e);
+    }
+    checks.push({ label: "학생 쿠키 비밀값(STUDENT_JWT_SECRET)", status: ok ? "ok" : "fail", detail });
+  }
+
   try {
-    const { data, error } = await createAdminClient().auth.admin.listUsers({ page: 1, perPage: 10 });
+    const { data, error } = await createAdminClient().auth.admin.listUsers({ page: 1, perPage: 100 });
+    if (error) throw new Error(error.message);
+    const users = data.users;
+    const teachers = users.filter((u) =>
+      isTeacherClaims({ app_metadata: u.app_metadata, is_anonymous: u.is_anonymous }),
+    ).length;
+    checks.push({ label: "secret key로 관리자 접근", status: "ok", detail: `Auth 사용자 ${users.length}명` });
     checks.push({
-      label: "secret key로 관리자 접근",
-      status: error ? "fail" : data.users.length > 0 ? "ok" : "warn",
-      detail: error
-        ? error.message
-        : data.users.length > 0
-          ? `Auth 사용자 ${data.users.length}명 (교사 계정 있음)`
-          : "연결 성공, 그러나 Auth 사용자가 0명 — 3단계 전에 교사 계정을 만드세요",
+      label: "교사 권한 계정 (app_metadata.role = teacher)",
+      status: teachers > 0 ? (teachers === users.length ? "ok" : "warn") : "fail",
+      detail:
+        teachers === 0
+          ? "교사 권한 계정이 없습니다 — supabase/grant_teacher.sql을 실행한 뒤 다시 로그인하세요"
+          : teachers === users.length
+            ? `교사 ${teachers}명`
+            : `교사 ${teachers}명, 교사 아닌 계정 ${users.length - teachers}명 — 모르는 계정이면 Authentication → Users에서 지우고, 회원가입·익명 로그인이 꺼져 있는지 확인하세요`,
     });
   } catch (e) {
     checks.push({ label: "secret key로 관리자 접근", status: "fail", detail: String(e) });

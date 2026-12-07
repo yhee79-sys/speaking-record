@@ -4,6 +4,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SessionKind } from "@/lib/teacher/sessions";
+import { checkStudentJwtSecret } from "./jwt-secret";
 
 // 학생 로그인 쿠키: 서버만 아는 STUDENT_JWT_SECRET으로 서명한 JWT.
 // 기기에 로그인 정보를 기억하지 않도록 세션이 끝나면(closes_at) 쿠키도 만료된다.
@@ -38,11 +39,7 @@ export type ContextResult =
   | { ok: false; reason: "nologin" | "closed" | "inactive" };
 
 function secretKey() {
-  const s = process.env.STUDENT_JWT_SECRET;
-  if (!s || s.length < 32) {
-    throw new Error("환경변수 STUDENT_JWT_SECRET이 없거나 너무 짧습니다(32자 이상).");
-  }
-  return new TextEncoder().encode(s);
+  return new TextEncoder().encode(checkStudentJwtSecret(process.env.STUDENT_JWT_SECRET));
 }
 
 export const nowSec = () => Math.floor(Date.now() / 1000);

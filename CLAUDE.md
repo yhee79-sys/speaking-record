@@ -27,6 +27,7 @@
    - `lib/supabase/admin.ts`처럼 `import "server-only"`가 있는 파일에서만 읽는다.
    - `NEXT_PUBLIC_` 접두사를 붙이지 않고, `"use client"` 파일에서 import하지 않는다.
    - 학생 데이터는 `/api/student/*`에서 쿠키 검증과 세션 열림 확인을 한 뒤에만 secret key로 접근한다.
+   - 교사는 "로그인한 계정"이 아니라 `app_metadata.role = "teacher"` 계정이다. 앱은 `isTeacherClaims()`(`lib/auth/teacher-role.ts`), DB는 `public.is_teacher()`로 같은 조건을 확인한다. 새 정책도 이 함수를 쓴다.
 5. **SQL은 `supabase/` 폴더에 파일로** 만든다.
    - 여러 번 실행해도 안전하게 쓴다(if not exists, on conflict, create or replace).
    - 사용자에게 **Supabase 대시보드 → SQL Editor → New query → 붙여넣기 → Run** 순서와 기대 결과를 안내한다.
@@ -55,7 +56,7 @@
 - `app/`: `page.tsx`(학생 반·번호·코드 로그인), `student/`(학생 화면), `teacher/`(`(auth)/login`, `(main)/` 반·세션, 대화 세트, 세션 이력, 학생 코드), `api/`(student/*, public/*)
 - `lib/`: `supabase/`(server·browser·admin 클라이언트), `auth/`(교사·학생 인증, 코드 해시), `teacher/`, `dialogues/`(입력 해석·검사)
 - `components/`: 공용 UI(카운트다운, 강세 표시)
-- `supabase/`: `schema.sql` → `rls.sql` → `seed.sql` → `seed_units_2026_2.sql` 순서로 실행
+- `supabase/`: `schema.sql` → `rls.sql` → `seed.sql` → `seed_units_2026_2.sql` 순서로 실행, 교사 계정을 만든 뒤 `grant_teacher.sql`
 - `.claude/agents/`: plan-checker, security-reviewer / `.claude/skills/`: unit-to-dialogues
 - `docs/`: 보안 점검 결과, AI 활용 기록
 
