@@ -12,7 +12,7 @@
 ## 기술 스택
 - **Next.js 16** (App Router, TypeScript, Tailwind CSS 4) — Cache Components 켜짐, Turbopack
 - **Supabase** (Postgres + 교사 로그인 Auth) — **새 키 방식**: publishable key(`sb_publishable_…`), secret key(`sb_secret_…`). 레거시 anon/service_role 키 이름은 쓰지 않는다.
-- **Vercel** 배포
+- **Vercel** 배포 — `vercel.json`의 Cron이 하루 한 번 `/api/cron/keep-alive`(CRON_SECRET 확인)를 불러, Supabase 무료 프로젝트가 7일 미사용으로 일시정지되는 것을 막는다.
 - 유료 AI API 없음: 브라우저 SpeechRecognition(STT)·SpeechSynthesis(TTS)·Web Audio API, 엑셀은 ExcelJS
 - 테스트: Vitest (`npm test`), 점검: `npm run lint`, `npm run build`
 

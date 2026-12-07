@@ -50,7 +50,7 @@
 | 음성 | 브라우저 **Web Speech API**(음성인식·음성합성), Web Audio API. 유료 AI API는 쓰지 않음 |
 | 엑셀 | ExcelJS |
 | 테스트 | Vitest |
-| 배포 | **Vercel** |
+| 배포 | **Vercel** (Cron으로 하루 한 번 `/api/cron/keep-alive` 호출 → Supabase 무료 프로젝트의 7일 미사용 일시정지 방지) |
 | AI 협업 | **Claude Code**: 플랜 모드, `CLAUDE.md`, 서브에이전트, 스킬 |
 
 ## 실행 방법
@@ -74,6 +74,7 @@ npm install
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` (Project Settings → API Keys) |
 | `SUPABASE_SECRET_KEY` | `sb_secret_…` (서버 전용) |
 | `STUDENT_JWT_SECRET` | 32자 이상 무작위 문자열(예시 값 `CHANGE_ME`는 서버가 거부) |
+| `CRON_SECRET` | 32자 이상 무작위 문자열. Vercel에만 넣으면 됨(로컬은 비워도 됨) |
 
 ### 4. 데이터베이스
 Supabase 대시보드 → **SQL Editor → New query**에서 아래 파일을 **순서대로** 붙여넣고 **Run**합니다.
