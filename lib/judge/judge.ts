@@ -1,7 +1,7 @@
 import { normalizeTokens } from "./normalize";
 
 // 판정 기준 (PLAN.md C. 모드 1)
-export const STRICT_PASS = 0.8; // 엄격: 가장 비슷한 예시 대답과의 일치율
+export const STRICT_PASS = 0.8; // 엄격: 가장 비슷한 예시 대답과의 일치율(+ 필수 단어 모두)
 export const FLEX_FALLBACK_PASS = 0.5; // 유연인데 필수 단어가 없을 때 대신 쓰는 일치율
 export const FLEX_MIN_WORDS = 3; // 유연: 너무 짧은 대답(단어 나열) 방지
 export const NOVEL_BELOW = 0.8; // 통과했지만 예시 대답과 이만큼 다르면 "새로운 표현"
@@ -25,7 +25,7 @@ export type JudgeResult = {
   bestAnswer: string; // 가장 비슷한 예시 대답(원문)
   answerWords: AnswerWord[]; // bestAnswer를 단어별로: 학생이 말했으면 matched
   missedWords: string[]; // bestAnswer에서 학생이 말하지 않은 단어(문장부호 제거)
-  missingRequired: string[]; // 유연: 충족하지 못한 필수 단어 묶음(첫 후보)
+  missingRequired: string[]; // 충족하지 못한 필수 단어 묶음(첫 후보)
 };
 
 // 두 토큰 배열의 LCS 표
@@ -109,7 +109,9 @@ function judgeOne(spokenText: string, d: JudgeDialogue): JudgeResult {
 
   let passed: boolean;
   if (!spoken.length) passed = false;
-  else if (d.judge_mode === "strict") passed = sim >= STRICT_PASS;
+  // 엄격: 일치율 0.8 이상 + 필수 단어(예: cheese, pizza)가 모두 들어가야 통과.
+  // 일치율만 올리면 음성인식의 작은 오류(관사 누락 등)에도 떨어지므로, 핵심 단어로 정확성을 확인한다.
+  else if (d.judge_mode === "strict") passed = sim >= STRICT_PASS && missing.length === 0;
   else if (hasGroups) passed = missing.length === 0 && spoken.length >= FLEX_MIN_WORDS;
   else passed = sim >= FLEX_FALLBACK_PASS;
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { EndReason } from "../student-shell";
 import type { PracticeDialogue } from "./types";
 import { AnswerMode } from "./answer-mode";
+import { Stamp } from "./stamp";
 
 type View = { name: "map" } | { name: "answer"; index: number } | { name: "finish" };
 
@@ -21,6 +22,15 @@ export function Practice({
 }) {
   const [view, setView] = useState<View>({ name: "map" });
   const [passed, setPassed] = useState<Set<string>>(() => new Set(initialPassed));
+  const [justEarned, setJustEarned] = useState<string | null>(null); // 방금 받은 도장은 지도에서 찍히는 효과
+
+  // 마무리 격려(점수·통과율은 보여 주지 않음)
+  const finishLine =
+    passed.size === dialogues.length
+      ? { en: "Amazing! You did them all!", ko: "모든 대화에 도장을 받았어요. 정말 멋져요!" }
+      : passed.size > 0
+        ? { en: "Great job today!", ko: `도장 ${passed.size}개를 모았어요. 끝까지 해낸 것이 정말 멋져요!` }
+        : { en: "Good try today!", ko: "오늘 용기 내어 말해 본 것이 가장 멋져요. 다음에 또 해 봐요!" };
 
   const firstUnpassed = Math.max(0, dialogues.findIndex((d) => !passed.has(d.id)));
 
@@ -40,7 +50,10 @@ export function Practice({
         dialogue={dialogues[view.index]}
         index={view.index}
         total={dialogues.length}
-        onPassed={(id) => setPassed((prev) => new Set(prev).add(id))}
+        onPassed={(id) => {
+          if (!passed.has(id)) setJustEarned(id);
+          setPassed((prev) => new Set(prev).add(id));
+        }}
         onNext={() =>
           setView(view.index + 1 < dialogues.length ? { name: "answer", index: view.index + 1 } : { name: "finish" })
         }
@@ -57,17 +70,22 @@ export function Practice({
         return (
           <li key={d.id}>
             <button
-              onClick={() => setView({ name: "answer", index: i })}
+              onClick={() => {
+                setJustEarned(null);
+                setView({ name: "answer", index: i });
+              }}
               className={`relative flex h-32 w-full flex-col items-center justify-center rounded-3xl border-2 bg-white shadow-sm active:scale-95 ${
                 done ? "border-emerald-300" : "border-dashed border-sky-200"
               }`}
             >
               <span className="text-5xl">{d.icon}</span>
               <span className="mt-2 text-base font-bold text-slate-500">{i + 1}번 대화</span>
-              {done && (
-                <span className="absolute -right-2 -top-2 flex h-12 w-12 rotate-12 items-center justify-center rounded-full bg-amber-300 text-2xl shadow">
-                  ⭐
+              {done ? (
+                <span className={`absolute -right-3 -top-3 ${d.id === justEarned ? "animate-stamp-in" : ""}`}>
+                  <Stamp />
                 </span>
+              ) : (
+                <span className="absolute -right-3 -top-3 h-14 w-14 rounded-full border-2 border-dashed border-slate-200 bg-white/70" />
               )}
             </button>
           </li>
@@ -79,11 +97,18 @@ export function Practice({
   if (view.name === "finish") {
     return (
       <main className="flex flex-1 flex-col items-center gap-6 p-6 text-center">
-        <div className="mt-4 text-7xl">🎉</div>
-        <h2 className="text-3xl font-extrabold text-slate-800">Great job today!</h2>
-        <p className="text-xl text-slate-600">
-          도장 {passed.size}개를 모았어요. 끝까지 해낸 것이 정말 멋져요!
-        </p>
+        <div className="animate-pop-in mt-4 text-7xl">🎉</div>
+        <h2 className="text-3xl font-extrabold text-slate-800">{finishLine.en}</h2>
+        <p className="text-xl text-slate-600">{finishLine.ko}</p>
+        <div className="flex flex-wrap justify-center gap-3">
+          {dialogues
+            .filter((d) => passed.has(d.id))
+            .map((d, i) => (
+              <span key={d.id} className="animate-stamp-in" style={{ animationDelay: `${i * 150}ms` }}>
+                <Stamp size="lg" />
+              </span>
+            ))}
+        </div>
         {stamps}
         <button
           onClick={() => setView({ name: "map" })}

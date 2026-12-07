@@ -60,3 +60,59 @@ body {
     print-color-adjust: exact;
   }
 }
+
+/* 학생 화면 애니메이션 (8단계) */
+@keyframes stamp-in {
+  0% {
+    transform: scale(2.4) rotate(-30deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.9) rotate(-8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-10deg);
+    opacity: 1;
+  }
+}
+@keyframes pop-in {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes sparkle {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.08);
+    filter: brightness(1.15);
+  }
+}
+.animate-stamp-in {
+  animation: stamp-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.animate-pop-in {
+  animation: pop-in 0.45s ease-out both;
+}
+.animate-sparkle {
+  animation: sparkle 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-stamp-in,
+  .animate-pop-in,
+  .animate-sparkle {
+    animation: none;
+  }
+}

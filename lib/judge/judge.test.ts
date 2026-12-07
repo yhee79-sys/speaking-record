@@ -97,10 +97,29 @@ describe("엄격 판정", () => {
     expect(r.missedWords).toEqual(["I'd", "cheese", "please"]);
     expect(r.answerWords.map((w) => w.matched)).toEqual([false, true, false, true, false]);
   });
-  it("경계값: 일치율이 정확히 0.8이면 통과(두 단어를 빠뜨린 6단어 문장)", () => {
+  it("일치율이 0.8이어도 필수 단어(cheese)가 빠지면 불통과", () => {
     const r = judgeAnswer(["I'd like pizza"], g5strict);
     expect(r.score).toBe(0.8);
-    expect(r.passed).toBe(true);
+    expect(r.passed).toBe(false);
+    expect(r.missingRequired).toEqual(["cheese"]);
+  });
+  it("필수 단어를 모두 말하면 please가 빠져도(음성인식 누락) 통과", () => {
+    expect(judgeAnswer(["I would like cheese pizza"], g5strict).passed).toBe(true);
+  });
+  it("필수 단어가 다 있어도 일치율이 0.8 미만이면 불통과", () => {
+    const r = judgeAnswer(["um I would like some cheese pizza and a cola please now"], g5strict);
+    expect(r.missingRequired).toEqual([]);
+    expect(r.score).toBeLessThan(0.8);
+    expect(r.passed).toBe(false);
+  });
+  it("엄격 6학년: going camping 까지 순서대로", () => {
+    const d: JudgeDialogue = {
+      judge_mode: "strict",
+      model_answers: ["I'm going to go camping."],
+      required_words: { groups: [["i"], ["am"], ["going"], ["to"], ["go"], ["camping"]], ordered: true },
+    };
+    expect(judgeAnswer(["I'm going to go camping"], d).passed).toBe(true);
+    expect(judgeAnswer(["I'm going to go fishing"], d).passed).toBe(false);
   });
   it("통과해도 엄격은 새로운 표현이 아니다", () => {
     expect(judgeAnswer(["I'd like cheese pizza please"], g5strict).isNovel).toBe(false);
