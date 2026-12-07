@@ -186,6 +186,27 @@ async function rlsChecks(): Promise<Check[]> {
     });
   }
 
+  // 대화 기록 안전장치(turns_guard.sql) 설치 확인: 없는 세션 id로 저장을 시도한다.
+  // 트리거가 있으면 SR001(세션 닫힘)로 거부, 없으면 외래키 오류(23503). 어느 쪽이든 실제로 저장되는 행은 없다.
+  try {
+    const { error } = await createAdminClient().from("dialogue_turns").insert({
+      student_id: "00000000-0000-0000-0000-000000000000",
+      session_id: "00000000-0000-0000-0000-000000000000",
+      unit_id: "00000000-0000-0000-0000-000000000000",
+      mode: "answer",
+    });
+    checks.push({
+      label: "대화 기록 안전장치(turns_guard.sql)",
+      status: error?.code === "SR001" ? "ok" : "fail",
+      detail:
+        error?.code === "SR001"
+          ? "설치됨 — 닫힌 세션의 기록은 DB가 거부합니다"
+          : "설치되지 않았습니다 — supabase/turns_guard.sql을 SQL Editor에서 실행하세요",
+    });
+  } catch (e) {
+    checks.push({ label: "대화 기록 안전장치(turns_guard.sql)", status: "fail", detail: String(e) });
+  }
+
   return checks;
 }
 
@@ -214,7 +235,7 @@ async function CheckResults() {
   const sections: Section[] = [
     { title: "1. 연결", checks: await connectionChecks() },
     { title: "2. seed 데이터", checks: await seedChecks() },
-    { title: "3. 보안(RLS): 익명 사용자 차단", checks: await rlsChecks() },
+    { title: "3. 보안: 익명 사용자 차단·기록 안전장치", checks: await rlsChecks() },
   ];
   const all = sections.flatMap((s) => s.checks);
   const fails = all.filter((c) => c.status === "fail").length;

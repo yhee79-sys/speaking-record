@@ -54,9 +54,9 @@
 
 ## 폴더 구조 요약
 - `app/`: `page.tsx`(학생 반·번호·코드 로그인), `student/`(학생 화면), `teacher/`(`(auth)/login`, `(main)/` 반·세션, 대화 세트, 세션 이력, 학생 코드), `api/`(student/*, public/*)
-- `lib/`: `supabase/`(server·browser·admin 클라이언트), `auth/`(교사·학생 인증, 코드 해시), `teacher/`, `dialogues/`(입력 해석·검사)
+- `lib/`: `supabase/`(server·browser·admin 클라이언트), `auth/`(교사·학생 인증, 코드 해시), `teacher/`, `dialogues/`(입력 해석·검사), `judge/`(정규화·판정, 서버가 최종 판정), `speech/`(브라우저 TTS·STT)
 - `components/`: 공용 UI(카운트다운, 강세 표시)
-- `supabase/`: `schema.sql` → `rls.sql` → `seed.sql` → `seed_units_2026_2.sql` 순서로 실행, 교사 계정을 만든 뒤 `grant_teacher.sql`
+- `supabase/`: `schema.sql` → `rls.sql` → `seed.sql` → `seed_units_2026_2.sql` → `turns_guard.sql` 순서로 실행, 교사 계정을 만든 뒤 `grant_teacher.sql`
 - `.claude/agents/`: plan-checker, security-reviewer / `.claude/skills/`: unit-to-dialogues
 - `docs/`: 보안 점검 결과, AI 활용 기록
 

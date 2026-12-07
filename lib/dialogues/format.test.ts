@@ -42,6 +42,10 @@ describe("필수 단어", () => {
     expect(rw.groups).toEqual([["i"], ["played", "visited", "went"]]);
     expect(parseRequiredWords("I\nplayed | went").groups).toEqual([["i"], ["played", "went"]]);
   });
+  it("판정과 같은 규칙으로 축약형을 풀어 저장한다", () => {
+    expect(parseRequiredWords("I'd / like").groups).toEqual([["i would"], ["like"]]);
+    expect(parseRequiredWords("I’m, I am / going").groups).toEqual([["i am"], ["going"]]);
+  });
   it("편집용 문자열로 되돌린다", () => {
     expect(formatRequiredWords({ groups: [["i"], ["played", "went"]], ordered: true })).toBe("i\nplayed, went");
     expect(formatRequiredWords(null)).toBe("");

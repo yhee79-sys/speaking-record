@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { StudentContext } from "@/lib/auth/student-session";
+import type { PracticeDialogue, StudentInfo } from "./practice/types";
+import { Practice } from "./practice/practice";
 import { Countdown } from "@/components/countdown";
 
 const HEARTBEAT_MS = 20_000;
 const INACTIVE_MS = 10 * 60_000; // 10분 무조작 → 자동 로그아웃
 const ENDED_REDIRECT_MS = 6_000;
 
-type EndReason = "closed" | "inactive" | "nologin";
+export type EndReason = "closed" | "inactive" | "nologin";
 
 const END_MESSAGE: Record<EndReason, { icon: string; title: string; sub: string }> = {
   closed: { icon: "👋", title: "수업이 끝났어요", sub: "오늘도 수고했어요!" },
@@ -17,7 +18,15 @@ const END_MESSAGE: Record<EndReason, { icon: string; title: string; sub: string 
   nologin: { icon: "🔒", title: "다시 로그인해 주세요", sub: "" },
 };
 
-export function StudentShell({ ctx }: { ctx: StudentContext }) {
+export function StudentShell({
+  info: ctx,
+  dialogues,
+  passedIds,
+}: {
+  info: StudentInfo;
+  dialogues: PracticeDialogue[];
+  passedIds: string[];
+}) {
   const router = useRouter();
   const [remaining, setRemaining] = useState(ctx.remainingSeconds);
   const [ended, setEnded] = useState<EndReason | null>(null);
@@ -106,11 +115,7 @@ export function StudentShell({ ctx }: { ctx: StudentContext }) {
         </button>
       </header>
 
-      <main className="flex flex-1 flex-col items-center justify-center p-6 text-center">
-        <div className="text-6xl">📚</div>
-        <h1 className="mt-4 text-2xl font-bold text-slate-800">{ctx.unitTitle}</h1>
-        <p className="mt-3 text-lg text-slate-600">로그인 성공! 대화 연습 화면은 다음 단계에서 열려요.</p>
-      </main>
+      <Practice unitTitle={ctx.unitTitle} dialogues={dialogues} initialPassed={passedIds} onEnded={end} />
 
       {ended && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-sky-900/40 p-6">

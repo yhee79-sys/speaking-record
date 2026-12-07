@@ -1,3 +1,4 @@
+import { normalizeText } from "@/lib/judge/normalize";
 // 대화 세트 입력값 해석·검사 (교사 화면과 서버 양쪽에서 사용하는 순수 함수)
 
 export type JudgeMode = "strict" | "flexible";
@@ -55,10 +56,12 @@ export function parseStressed(text: string): string[] {
 //  - 그룹 구분: 줄바꿈 또는 "/"
 //  - 그룹 안 단어 구분: 쉼표 또는 "|"
 //  예) "I / played, visited, went"  →  [["i"], ["played","visited","went"]]
+//  예) "I'd like"  →  [["i would like"]]  (여러 단어 후보는 판정에서 연속된 단어로 확인)
 export function parseRequiredWords(text: string, ordered = true): RequiredWords {
   const groups: string[][] = [];
   for (const line of text.split(/\r?\n|\//)) {
-    const words = parseList(line.toLowerCase(), /[,|]/);
+    // 판정과 같은 정규화(축약형 풀기·소문자·문장부호 제거)로 저장: "I'd" → "i would"
+    const words = [...new Set(parseList(line, /[,|]/).map(normalizeText).filter(Boolean))];
     if (words.length) groups.push(words);
   }
   return { groups, ordered };
