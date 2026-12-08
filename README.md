@@ -3,7 +3,7 @@
 > 초등 5·6학년 영어 말하기 수행평가를 위한 대화 연습·기록·채점 웹앱
 > 대학원 'AI 융합 수업' 기말과제 — 초등 영어전담 교사가 Claude Code와 협업해 만들었습니다.
 
-- **배포 URL:** (배포 후 입력 예정 — 14단계)
+- **배포 URL:** https://speaking-record.vercel.app/ (교사 화면: `/teacher`)
 - **AI 활용 기록:** [docs/AI_LOG.md](docs/AI_LOG.md)
 - **보안 점검 결과:** [docs/security-review.md](docs/security-review.md)
 
@@ -37,7 +37,8 @@
 | ⏳ | **대화 연습 모드 2(질문하기)**: 학생이 묻고 앱이 대답 |
 | ⏳ | 평가 과제·채점기준표 편집기, **교사 채점 화면과 발화별 재판정** |
 | ⏳ | **엑셀 내려받기**와 평가어 생성 프롬프트 복사, 대시보드 |
-| ⏳ | Vercel 배포, 태블릿 실기기 점검 |
+| ✅ | Vercel 배포(https://speaking-record.vercel.app/), keep-alive Cron |
+| ⏳ | 갤럭시 탭 실기기 점검 |
 
 전체 명세와 15개 진행 단계는 [PLAN.md](PLAN.md), 단원 데이터는 [UNIT_DATA.md](UNIT_DATA.md)에 있습니다.
 
